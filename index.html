@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Maternité de la Nativité</title>
+  <meta name="description" content="Simulateur de maternité de Noël : gérez l'équipe, les salles et les urgences, et faites naître des bébés jusqu'à la nuit de Noël.">
+  <meta name="theme-color" content="#eaf4f9">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Nativité">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <!-- Écran titre -->
+  <section id="screen-title" class="screen active">
+    <div class="title-wrap">
+      <div class="garland" aria-hidden="true"></div>
+      <p class="eyebrow">Calendrier de l'Avent · 24 décembre</p>
+      <h1>Maternité<br><span>de la Nativité</span></h1>
+      <p class="tagline">Le simulateur de maternité de Noël</p>
+      <div class="title-crowd"></div>
+      <div class="title-buttons">
+        <button class="btn primary big" id="btn-new">Nouvelle partie</button>
+        <button class="btn big" id="btn-continue" hidden>▶ Continuer</button>
+      </div>
+      <p class="muted small">Du 20 au 24 décembre : planning, équipe, urgences… et une nuit pas comme les autres.</p>
+    </div>
+  </section>
+
+  <!-- Planning entre deux journées -->
+  <section id="screen-plan" class="screen panel"></section>
+
+  <!-- Journée en cours -->
+  <section id="screen-game" class="screen">
+    <header class="hud">
+      <div class="hud-row">
+        <span class="hud-day" id="hud-day"></span>
+        <span class="hud-clock" id="hud-clock">08:00</span>
+        <span class="hud-ctrl">
+          <button class="btn small round" id="btn-pause" aria-label="Pause">❚❚</button>
+          <button class="btn small round" id="btn-speed" aria-label="Vitesse">×1</button>
+          <button class="btn small round" id="btn-sound" aria-label="Son">🔊</button>
+          <button class="btn small round" id="btn-help" aria-label="Aide">?</button>
+        </span>
+      </div>
+      <div class="hud-dayprog" id="hud-dayprog"><i></i></div>
+      <div class="hud-row chips" id="hud-staff"></div>
+    </header>
+    <main id="floor"></main>
+    <section class="queue-wrap">
+      <h3>🪑 Salle d'attente</h3>
+      <div id="queue"></div>
+      <p id="queue-empty" class="muted small">Personne pour l'instant… profitez-en pour souffler !</p>
+    </section>
+  </section>
+
+  <section id="screen-report" class="screen panel"></section>
+  <section id="screen-end" class="screen"></section>
+
+  <div id="modal" class="modal hidden"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/minigames.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/snow.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
