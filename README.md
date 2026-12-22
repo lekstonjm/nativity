@@ -2,7 +2,7 @@
 
 Le simulateur de maternité de Noël, pour conclure le [calendrier de l'Avent](https://github.com/lekstonjm/avent) le 24 décembre.
 
-Dans la grande tradition des jeux de gestion (parcs d'attractions, trains, restaurants…), vous dirigez une maternité du **20 au 24 décembre** :
+Dans la grande tradition des jeux de gestion (parcs d'attractions, trains, restaurants…), vous dirigez une maternité pendant **trois journées, du 22 au 24 décembre** :
 gérez l'équipe, les salles, le planning des rendez-vous, les stocks et les urgences… jusqu'à la **garde de la nuit de Noël**, où un couple venu de Nazareth cherche une place.
 
 ## Le jeu
@@ -35,9 +35,13 @@ Aucune image ni dépendance externe : tout est dessiné en SVG / canvas, les son
 python3 -m http.server
 ```
 
-Paramètres d'URL utiles :
-- `?day=4` : commence directement à une journée (0 = 20 décembre, 4 = nuit de Noël) ;
+Paramètres d'URL utiles (combinables) :
+- `?day=24` : commence directement à une journée (`22`, `23` ou `24`) ;
+- `?marie` : la nuit de Noël, Marie et Joseph arrivent dès le début de la garde ;
+- `?speed=4` : accélère le temps (1 à 10) ;
 - `?debug` : expose l'état du jeu dans `window.__nat`.
+
+Exemple pour tester tout de suite la finale : `?day=24&marie&speed=3`.
 
 La partie est sauvegardée dans le navigateur au début de chaque journée.
 

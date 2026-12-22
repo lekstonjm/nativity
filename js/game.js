@@ -1,11 +1,11 @@
 /*
  * Maternité de la Nativité — simulation de maternité.
- * Journées du 20 au 24 décembre ; la dernière est la garde de la nuit de Noël.
+ * Trois journées, du 22 au 24 décembre ; la dernière est la garde de la nuit de Noël.
  */
 (function () {
   "use strict";
 
-  const SAVE_KEY = "nativity-save-v1";
+  const SAVE_KEY = "nativity-save-v2";
   const $ = (s, r) => (r || document).querySelector(s);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -16,11 +16,9 @@
   /* Données                                                            */
   /* ------------------------------------------------------------------ */
   const DAYS = [
-    { short: "Dim. 20 déc.", long: "Dimanche 20 décembre", start: 8, end: 20, len: 210, births: 3, urgent: 0, twins: 0 },
-    { short: "Lun. 21 déc.", long: "Lundi 21 décembre", start: 8, end: 20, len: 230, births: 4, urgent: 0.15, twins: 0.1 },
-    { short: "Mar. 22 déc.", long: "Mardi 22 décembre", start: 8, end: 20, len: 240, births: 5, urgent: 0.25, twins: 0.12 },
-    { short: "Mer. 23 déc.", long: "Mercredi 23 décembre", start: 8, end: 20, len: 250, births: 6, urgent: 0.35, twins: 0.15 },
-    { short: "Nuit de Noël", long: "Jeudi 24 décembre — garde de nuit", start: 18, end: 24, len: 200, births: 3, urgent: 0.35, twins: 0.1, night: true, marie: true },
+    { date: 22, short: "Mar. 22 déc.", long: "Mardi 22 décembre", start: 8, end: 20, len: 220, births: 3, urgent: 0, twins: 0 },
+    { date: 23, short: "Mer. 23 déc.", long: "Mercredi 23 décembre", start: 8, end: 20, len: 240, births: 5, urgent: 0.25, twins: 0.12 },
+    { date: 24, short: "Nuit de Noël", long: "Jeudi 24 décembre — garde de nuit", start: 18, end: 24, len: 200, births: 3, urgent: 0.3, twins: 0.1, night: true, marie: true },
   ];
 
   const ROOMS = {
@@ -61,11 +59,12 @@
   let S = null;        // sauvegarde persistante (entre journées)
   let D = null;        // état de la journée en cours
   let uid = 1;
+  const DEBUG = { marieNow: false, speed: 1 };
   let speed = 1, paused = false, inMini = false, selected = null;
 
   function newSave() {
     return {
-      day: 0, money: 1200, rep: 60,
+      day: 0, money: 1500, rep: 60,
       staff: { sf: 2, med: 1, anesth: 1, aux: 1 },
       rooms: ["consult", "echo", "travail", "bloc", "chambre", "chambre"],
       supplies: { lait: 6, kit: 3 },
@@ -84,6 +83,7 @@
   function show(id) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
     document.body.classList.toggle("in-game", id === "screen-game");
+    if (id !== "screen-game") $("#toasts").innerHTML = "";
   }
 
   let lastToast = "", lastToastAt = 0;
@@ -258,10 +258,10 @@
     for (let i = 0; i < day.births; i++) {
       D.arrivals.push({ at: rnd(0.03, 0.78) * day.len, kind: "naissance", urgent: Math.random() < day.urgent, twins: Math.random() < day.twins });
     }
-    if (day.marie) D.arrivals.push({ at: day.len * 0.5, kind: "naissance", marie: true });
+    if (day.marie) D.arrivals.push({ at: day.len * (DEBUG.marieNow ? 0.03 : 0.5), kind: "naissance", marie: true });
     D.arrivals.sort((a, b) => a.at - b.at);
 
-    selected = null; paused = false; speed = 1; inMini = false;
+    selected = null; paused = false; speed = DEBUG.speed; inMini = false;
     buildFloor();
     $("#queue").innerHTML = "";
     updateHud(true);
@@ -614,7 +614,7 @@
     }).join("") +
       Object.keys(SUPPLIES).map((k) => `<span class="chip supply ${S.supplies[k] <= 0 ? "out" : ""}" title="${SUPPLIES[k].name}">${SUPPLIES[k].icon}<b>${S.supplies[k]}</b></span>`).join("");
     $("#btn-pause").textContent = paused ? "▶" : "❚❚";
-    $("#btn-speed").textContent = speed === 1 ? "×1" : "×2";
+    $("#btn-speed").textContent = "×" + speed;
     $("#btn-sound").textContent = Sfx.muted ? "🔇" : "🔊";
   }
 
@@ -849,7 +849,7 @@
           ? "Faute de place à la maternité, l'enfant est né dans l'étable d'à côté, entre le bœuf et l'âne… Comme il était écrit, finalement !"
           : "Dans la salle de naissance, sous une étoile étonnamment brillante, un petit garçon est né. Marie et Joseph vous remercient chaleureusement."}</p>
         <div class="report-grid">
-          <div class="kpi"><span>Bébés nés en 5 jours</span><b>${S.totals.babies} 👶</b></div>
+          <div class="kpi"><span>Bébés nés en ${DAYS.length} jours</span><b>${S.totals.babies} 👶</b></div>
           <div class="kpi"><span>Patientes soignées</span><b>${S.totals.patients}</b></div>
           <div class="kpi"><span>Caisse finale</span><b>${fmt(S.money)}</b></div>
           <div class="kpi"><span>Réputation</span><b class="stars">${stars(S.rep)}</b></div>
@@ -915,11 +915,20 @@
     titleScreen();
     requestAnimationFrame(frame);
 
-    // test : ?day=4 démarre directement à la nuit de Noël
+    // Paramètres de test (voir README) :
+    //   ?day=24        démarre directement à cette date (22, 23 ou 24 ; ou l'index 0, 1, 2)
+    //   ?marie         Marie et Joseph arrivent dès le début de la nuit de Noël
+    //   ?speed=4       accélère le temps
+    //   ?debug         expose l'état du jeu dans window.__nat
     const q = new URLSearchParams(location.search);
     if (q.has("debug")) window.__nat = { get D() { return D; }, get S() { return S; }, set speed(v) { speed = v; }, update, applyResult, makeBaby };
+    DEBUG.marieNow = q.has("marie");
+    if (q.has("speed")) DEBUG.speed = clamp(+q.get("speed") || 1, 1, 10);
     if (q.has("day")) {
-      S = newSave(); S.tutorial = false; S.day = clamp(+q.get("day") || 0, 0, DAYS.length - 1);
+      const v = +q.get("day") || 0;
+      const byDate = DAYS.findIndex((d) => d.date === v);
+      S = newSave(); S.tutorial = false;
+      S.day = byDate >= 0 ? byDate : clamp(v, 0, DAYS.length - 1);
       planScreen();
     }
   }

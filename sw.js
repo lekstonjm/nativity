@@ -1,6 +1,6 @@
 // Service worker : rend le jeu installable et jouable hors ligne.
 // Réseau d'abord (pour récupérer les mises à jour), cache en secours.
-const CACHE = "nativity-v1";
+const CACHE = "nativity-v2";
 const SHELL = [
   "./", "index.html", "style.css", "manifest.webmanifest",
   "js/audio.js", "js/avatar.js", "js/minigames.js", "js/game.js", "js/snow.js",
